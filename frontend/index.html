@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SmartHire</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f8f7f4; --surface: #ffffff; --surface2: #f3f2ef;
+    --border: #e5e3de; --border2: #d0cec8;
+    --text: #1a1916; --muted: #7a7873; --subtle: #b0aea9;
+    --accent: #1a56db; --accent-dim: rgba(26,86,219,0.08);
+    --green: #0e7f5a; --green-dim: rgba(14,127,90,0.08);
+    --red: #c0392b; --red-dim: rgba(192,57,43,0.08);
+    --amber: #92540a; --amber-dim: rgba(146,84,10,0.08);
+    --purple: #6d28d9; --purple-dim: rgba(109,40,217,0.08);
+    --radius: 6px;
+  }
+  body { font-family: 'Instrument Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; line-height: 1.5; }
+
+  /* Nav */
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 0 28px; height: 52px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+  .logo { font-family: 'Instrument Sans', sans-serif; font-size: 16px; font-weight: 600; color: var(--text); letter-spacing: -0.5px; }
+  .logo span { color: var(--accent); font-weight: 400; }
+  .nav-links { display: flex; align-items: center; gap: 2px; }
+  .nav-link { padding: 5px 11px; border-radius: var(--radius); color: var(--muted); cursor: pointer; font-size: 13px; transition: color 0.1s, background 0.1s; }
+  .nav-link:hover, .nav-link.active { color: var(--text); background: var(--surface2); }
+  .nav-right { display: flex; align-items: center; gap: 8px; }
+
+  /* Buttons */
+  .btn { padding: 6px 14px; border-radius: var(--radius); border: 1px solid transparent; cursor: pointer; font-family: 'Instrument Sans', sans-serif; font-size: 13px; font-weight: 500; transition: opacity 0.15s, background 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn:hover { opacity: 0.85; }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-ghost { background: transparent; color: var(--text); border-color: var(--border2); }
+  .btn-ghost:hover { background: var(--surface2); opacity: 1; }
+  .btn-danger { background: transparent; color: var(--red); border-color: rgba(192,57,43,0.3); }
+  .btn-danger:hover { background: var(--red-dim); opacity: 1; }
+  .btn-sm { padding: 4px 10px; font-size: 12px; }
+
+  /* Pages */
+  .page { display: none; } .page.active { display: block; }
+  .container { max-width: 1080px; margin: 0 auto; padding: 28px 20px; }
+
+  /* Auth */
+  .auth-wrap { min-height: calc(100vh - 52px); display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--bg); }
+  .auth-card { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 28px; }
+  .auth-card h2 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .auth-card p { color: var(--muted); font-size: 13px; margin-bottom: 22px; }
+  .form-group { margin-bottom: 14px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  label { display: block; font-size: 11px; font-weight: 500; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.4px; }
+  input, textarea, select { width: 100%; padding: 7px 10px; background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius); color: var(--text); font-family: 'Instrument Sans', sans-serif; font-size: 13px; outline: none; transition: border-color 0.15s; }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 80px; }
+  select option { background: #fff; }
+  .auth-switch { margin-top: 18px; text-align: center; font-size: 13px; color: var(--muted); }
+  .auth-switch span { color: var(--accent); cursor: pointer; }
+  .alert { padding: 9px 12px; border-radius: var(--radius); font-size: 13px; margin-bottom: 14px; display: none; }
+  .alert.show { display: block; }
+  .alert-error { background: var(--red-dim); border: 1px solid rgba(192,57,43,0.2); color: var(--red); }
+  .alert-success { background: var(--green-dim); border: 1px solid rgba(14,127,90,0.2); color: var(--green); }
+
+  /* Page header */
+  .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .page-header h1 { font-size: 20px; font-weight: 600; }
+  .page-header p { color: var(--muted); font-size: 13px; margin-top: 1px; }
+
+  /* Stats row */
+  .stats-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 24px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .stat-card .val { font-family: 'Instrument Mono', monospace; font-size: 24px; font-weight: 500; line-height: 1; margin-bottom: 3px; }
+  .stat-card .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+
+  /* Toolbar */
+  .toolbar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+  .toolbar input { max-width: 200px; }
+  .toolbar select { max-width: 150px; }
+
+  /* Pipeline stages */
+  .pipeline { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .stage-pill { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer; border: 1px solid var(--border2); background: var(--surface); color: var(--muted); transition: all 0.15s; }
+  .stage-pill:hover, .stage-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .stage-pill .count { margin-left: 5px; opacity: 0.75; font-family: 'Instrument Mono', monospace; font-size: 11px; }
+
+  /* Table */
+  .app-table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .app-table th { text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); border-bottom: 1px solid var(--border); background: var(--surface2); }
+  .app-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .app-table tr:last-child td { border-bottom: none; }
+  .app-table tr:hover td { background: var(--bg); cursor: pointer; }
+
+  /* Stage badges */
+  .stage-badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 500; font-family: 'Instrument Mono', monospace; text-transform: uppercase; letter-spacing: 0.3px; }
+  .s-applied { background: var(--accent-dim); color: var(--accent); }
+  .s-screening { background: var(--amber-dim); color: var(--amber); }
+  .s-interview { background: var(--amber-dim); color: var(--amber); }
+  .s-technical { background: var(--purple-dim); color: var(--purple); }
+  .s-offer { background: var(--green-dim); color: var(--green); }
+  .s-accepted { background: var(--green-dim); color: var(--green); }
+  .s-rejected { background: var(--red-dim); color: var(--red); }
+  .s-withdrawn { background: rgba(0,0,0,0.04); color: var(--subtle); }
+
+  /* Priority */
+  .priority-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+  .p-high { background: var(--red); }
+  .p-medium { background: var(--amber); }
+  .p-low { background: var(--subtle); }
+
+  /* Detail / Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 200; display: none; align-items: flex-start; justify-content: center; padding: 40px 20px; overflow-y: auto; }
+  .modal-overlay.show { display: flex; }
+  .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; width: 100%; max-width: 680px; }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--border); }
+  .modal-header h2 { font-size: 16px; font-weight: 600; }
+  .modal-body { padding: 22px; }
+  .modal-footer { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+  .close-btn { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 20px; line-height: 1; padding: 2px 6px; border-radius: 4px; }
+  .close-btn:hover { background: var(--surface2); color: var(--text); }
+
+  /* Stage history timeline */
+  .timeline { margin-top: 16px; }
+  .timeline-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .timeline-item:last-child { border-bottom: none; }
+  .timeline-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 5px; flex-shrink: 0; }
+  .timeline-content { flex: 1; }
+  .timeline-label { font-size: 13px; font-weight: 500; }
+  .timeline-note { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .timeline-time { font-size: 11px; color: var(--subtle); font-family: 'Instrument Mono', monospace; }
+
+  /* Analytics */
+  .analytics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 24px; }
+  .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+  .chart-card h3 { font-size: 13px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 16px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .bar-label { font-size: 12px; width: 90px; flex-shrink: 0; font-family: 'Instrument Mono', monospace; color: var(--muted); }
+  .bar-track { flex: 1; background: var(--surface2); border-radius: 3px; height: 8px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.5s ease; }
+  .bar-val { font-size: 12px; font-family: 'Instrument Mono', monospace; color: var(--muted); width: 28px; text-align: right; }
+
+  /* User info chip */
+  .user-chip { display: flex; align-items: center; gap: 7px; padding: 4px 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; }
+  .user-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+
+  .loading { color: var(--muted); padding: 36px; text-align: center; font-size: 13px; }
+  .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); }
+  .empty-state h3 { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+  .back { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); cursor: pointer; font-size: 13px; margin-bottom: 18px; }
+  .back:hover { color: var(--text); }
+  .section-title { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin-bottom: 10px; margin-top: 20px; }
+
+  @media (max-width: 760px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .analytics-grid { grid-template-columns: 1fr; }
+    nav { padding: 0 14px; }
+    .container { padding: 16px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Smart<span>Hire</span></div>
+  <div class="nav-links">
+    <div class="nav-link active" id="nav-dashboard" onclick="showDashboard()">Dashboard</div>
+    <div class="nav-link" id="nav-applications" onclick="showApplications()">Applications</div>
+    <div class="nav-link" id="nav-analytics" onclick="showAnalytics()">Analytics</div>
+  </div>
+  <div class="nav-right" id="nav-right">
+    <button class="btn btn-ghost btn-sm" onclick="showLogin()">Login</button>
+    <button class="btn btn-primary btn-sm" onclick="showRegister()">Register</button>
+  </div>
+</nav>
+
+<!-- Login -->
+<div class="page active" id="page-login">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h2>Sign in</h2>
+      <p>Track your job applications in one place.</p>
+      <div class="alert" id="login-alert"></div>
+      <div class="form-group"><label>Username</label><input type="text" id="login-user" placeholder="your username"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="login-pass" placeholder="••••••••"/></div>
+      <button class="btn btn-primary" style="width:100%" onclick="doLogin()">Sign in</button>
+      <div class="auth-switch">No account? <span onclick="showRegister()">Create one</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Register -->
+<div class="page" id="page-register">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h2>Create account</h2>
+      <p>Start tracking your job search today.</p>
+      <div class="alert" id="reg-alert"></div>
+      <div class="form-group"><label>Full name</label><input type="text" id="reg-name" placeholder="Your name"/></div>
+      <div class="form-group"><label>Username</label><input type="text" id="reg-user" placeholder="choose a username"/></div>
+      <div class="form-group"><label>Email</label><input type="email" id="reg-email" placeholder="you@example.com"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="reg-pass" placeholder="min 6 characters"/></div>
+      <button class="btn btn-primary" style="width:100%" onclick="doRegister()">Create account</button>
+      <div class="auth-switch">Already a member? <span onclick="showLogin()">Sign in</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<div class="page" id="page-dashboard">
+  <div class="container">
+    <div class="page-header">
+      <div><h1 id="dash-greeting">Dashboard</h1><p>Your job search at a glance.</p></div>
+      <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ Add application</button>
+    </div>
+    <div class="stats-row" id="dash-stats">
+      <div class="stat-card"><div class="val" id="ds-total">0</div><div class="lbl">Total</div></div>
+      <div class="stat-card"><div class="val" id="ds-active">0</div><div class="lbl">Active</div></div>
+      <div class="stat-card"><div class="val" id="ds-offers">0</div><div class="lbl">Offers</div></div>
+      <div class="stat-card"><div class="val" id="ds-rejected">0</div><div class="lbl">Rejected</div></div>
+      <div class="stat-card"><div class="val" id="ds-rate">0%</div><div class="lbl">Response rate</div></div>
+    </div>
+    <div class="page-header" style="margin-bottom:12px">
+      <div style="font-size:13px;font-weight:500">Recent applications</div>
+      <span class="nav-link" style="font-size:12px" onclick="showApplications()">View all</span>
+    </div>
+    <table class="app-table">
+      <thead><tr><th>Company</th><th>Role</th><th>Stage</th><th>Priority</th><th>Applied</th></tr></thead>
+      <tbody id="dash-tbody"><tr><td colspan="5" class="loading">Loading...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Applications -->
+<div class="page" id="page-applications">
+  <div class="container">
+    <div class="page-header">
+      <div><h1>Applications</h1><p>Manage your job application pipeline.</p></div>
+      <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ Add application</button>
+    </div>
+    <div class="pipeline" id="stage-pills"></div>
+    <div class="toolbar">
+      <input type="text" id="search-input" placeholder="Search company or role..." oninput="filterApps()"/>
+      <select id="priority-filter" onchange="filterApps()">
+        <option value="">All priorities</option>
+        <option value="HIGH">High</option>
+        <option value="MEDIUM">Medium</option>
+        <option value="LOW">Low</option>
+      </select>
+      <select id="sort-select" onchange="filterApps()">
+        <option value="createdAt">Newest first</option>
+        <option value="updatedAt">Recently updated</option>
+        <option value="companyName">Company A-Z</option>
+      </select>
+    </div>
+    <table class="app-table">
+      <thead><tr><th>Company</th><th>Role</th><th>Stage</th><th>Priority</th><th>Applied</th><th>Follow up</th><th></th></tr></thead>
+      <tbody id="apps-tbody"><tr><td colspan="7" class="loading">Loading...</td></tr></tbody>
+    </table>
+    <div id="pagination" style="margin-top:14px;display:flex;gap:6px;justify-content:flex-end"></div>
+  </div>
+</div>
+
+<!-- Analytics -->
+<div class="page" id="page-analytics">
+  <div class="container">
+    <div class="page-header">
+      <div><h1>Analytics</h1><p>Insights into your job search performance.</p></div>
+    </div>
+    <div class="stats-row" id="analytics-stats">
+      <div class="stat-card"><div class="val" id="an-total">0</div><div class="lbl">Total</div></div>
+      <div class="stat-card"><div class="val" id="an-active">0</div><div class="lbl">Active</div></div>
+      <div class="stat-card"><div class="val" id="an-offers">0</div><div class="lbl">Offers</div></div>
+      <div class="stat-card"><div class="val" id="an-rejected">0</div><div class="lbl">Rejected</div></div>
+      <div class="stat-card"><div class="val" id="an-rate">0%</div><div class="lbl">Offer rate</div></div>
+    </div>
+    <div class="analytics-grid">
+      <div class="chart-card"><h3>By pipeline stage</h3><div id="stage-chart"></div></div>
+      <div class="chart-card"><h3>By priority</h3><div id="priority-chart"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="app-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">Add application</h2>
+      <button class="close-btn" onclick="closeModal()">x</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div><label>Company name *</label><input type="text" id="f-company" placeholder="e.g. Google"/></div>
+        <div><label>Job title *</label><input type="text" id="f-title" placeholder="e.g. Software Engineer"/></div>
+      </div>
+      <div class="form-row">
+        <div><label>Location</label><input type="text" id="f-location" placeholder="City or Remote"/></div>
+        <div><label>Job URL</label><input type="text" id="f-url" placeholder="https://..."/></div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Stage *</label>
+          <select id="f-stage">
+            <option value="APPLIED">Applied</option>
+            <option value="SCREENING">Screening</option>
+            <option value="INTERVIEW">Interview</option>
+            <option value="TECHNICAL">Technical</option>
+            <option value="OFFER">Offer</option>
+            <option value="ACCEPTED">Accepted</option>
+            <option value="REJECTED">Rejected</option>
+            <option value="WITHDRAWN">Withdrawn</option>
+          </select>
+        </div>
+        <div>
+          <label>Priority</label>
+          <select id="f-priority">
+            <option value="">Select priority</option>
+            <option value="HIGH">High</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="LOW">Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div><label>Applied date</label><input type="date" id="f-applied"/></div>
+        <div><label>Follow-up date</label><input type="date" id="f-followup"/></div>
+      </div>
+      <div class="form-row">
+        <div><label>Salary range</label><input type="text" id="f-salary" placeholder="e.g. 8-12 LPA"/></div>
+        <div><label>Contact name</label><input type="text" id="f-contact-name" placeholder="Recruiter name"/></div>
+      </div>
+      <div class="form-group"><label>Contact email</label><input type="email" id="f-contact-email" placeholder="recruiter@company.com"/></div>
+      <div class="form-group"><label>Notes</label><textarea id="f-notes" placeholder="Any notes about this application..."></textarea></div>
+      <div class="form-group"><label>Stage note</label><input type="text" id="f-stage-note" placeholder="e.g. Applied via LinkedIn"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveApplication()">Save application</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 id="detail-company"></h2>
+        <div id="detail-subtitle" style="font-size:13px;color:var(--muted);margin-top:2px"></div>
+      </div>
+      <button class="close-btn" onclick="closeDetailModal()">x</button>
+    </div>
+    <div class="modal-body">
+      <div id="detail-info"></div>
+      <div class="section-title" style="margin-top:20px">Pipeline history</div>
+      <div id="detail-timeline"></div>
+      <div style="margin-top:16px;display:flex;gap:8px">
+        <select id="quick-stage" style="flex:1">
+          <option value="">Move to stage...</option>
+          <option value="APPLIED">Applied</option>
+          <option value="SCREENING">Screening</option>
+          <option value="INTERVIEW">Interview</option>
+          <option value="TECHNICAL">Technical</option>
+          <option value="OFFER">Offer</option>
+          <option value="ACCEPTED">Accepted</option>
+          <option value="REJECTED">Rejected</option>
+          <option value="WITHDRAWN">Withdrawn</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="quickUpdateStage()">Move</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm" onclick="deleteApp()">Delete</button>
+      <button class="btn btn-ghost" onclick="closeDetailModal()">Close</button>
+      <button class="btn btn-primary btn-sm" onclick="editCurrentApp()">Edit</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:8081/api';
+let token = localStorage.getItem('sh_token');
+let currentUser = JSON.parse(localStorage.getItem('sh_user') || 'null');
+let currentPage = 0;
+let activeStageFilter = '';
+let currentAppId = null;
+let editingId = null;
+
+const STAGE_COLORS = { APPLIED:'s-applied', SCREENING:'s-screening', INTERVIEW:'s-interview', TECHNICAL:'s-technical', OFFER:'s-offer', ACCEPTED:'s-accepted', REJECTED:'s-rejected', WITHDRAWN:'s-withdrawn' };
+const STAGES = ['APPLIED','SCREENING','INTERVIEW','TECHNICAL','OFFER','ACCEPTED','REJECTED','WITHDRAWN'];
+
+function stageBadge(stage) {
+  return `<span class="stage-badge ${STAGE_COLORS[stage] || ''}">${stage}</span>`;
+}
+
+function priorityDot(p) {
+  if (!p) return '<span style="color:var(--subtle);font-size:12px">—</span>';
+  return `<span class="priority-dot p-${p.toLowerCase()}"></span><span style="font-size:12px">${p}</span>`;
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  return new Date(d).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+// ── Pages ─────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  const el = document.getElementById('nav-' + id);
+  if (el) el.classList.add('active');
+}
+
+function showLogin() { showPage('login'); }
+function showRegister() { showPage('register'); }
+
+function showDashboard() {
+  if (!token) { showLogin(); return; }
+  showPage('dashboard');
+  loadDashboard();
+}
+
+function showApplications() {
+  if (!token) { showLogin(); return; }
+  showPage('applications');
+  loadApplications();
+}
+
+function showAnalytics() {
+  if (!token) { showLogin(); return; }
+  showPage('analytics');
+  loadAnalytics();
+}
+
+// ── Nav ───────────────────────────────────────────────────
+function updateNav() {
+  const right = document.getElementById('nav-right');
+  if (token && currentUser) {
+    right.innerHTML = `<div class="user-chip"><div class="user-dot"></div>${currentUser.username}</div>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Logout</button>`;
+  } else {
+    right.innerHTML = `<button class="btn btn-ghost btn-sm" onclick="showLogin()">Login</button>
+      <button class="btn btn-primary btn-sm" onclick="showRegister()">Register</button>`;
+  }
+}
+
+function doLogout() {
+  token = null; currentUser = null;
+  localStorage.removeItem('sh_token'); localStorage.removeItem('sh_user');
+  updateNav(); showPage('login');
+}
+
+// ── Auth ──────────────────────────────────────────────────
+async function doRegister() {
+  const al = document.getElementById('reg-alert'); al.className = 'alert';
+  const body = { username: document.getElementById('reg-user').value, email: document.getElementById('reg-email').value, password: document.getElementById('reg-pass').value, fullName: document.getElementById('reg-name').value };
+  try {
+    const res = await fetch(`${API}/auth/register`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    const data = await res.json();
+    if (res.ok) { al.textContent = 'Account created. Please sign in.'; al.className = 'alert alert-success show'; setTimeout(showLogin, 1200); }
+    else { al.textContent = data.message || 'Registration failed'; al.className = 'alert alert-error show'; }
+  } catch { al.textContent = 'Cannot connect to server.'; al.className = 'alert alert-error show'; }
+}
+
+async function doLogin() {
+  const al = document.getElementById('login-alert'); al.className = 'alert';
+  const body = { username: document.getElementById('login-user').value, password: document.getElementById('login-pass').value };
+  try {
+    const res = await fetch(`${API}/auth/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    const data = await res.json();
+    if (res.ok) {
+      token = data.token; currentUser = { username: data.username, fullName: data.fullName, role: data.role };
+      localStorage.setItem('sh_token', token); localStorage.setItem('sh_user', JSON.stringify(currentUser));
+      updateNav(); showDashboard();
+    } else { al.textContent = data.message || 'Invalid credentials'; al.className = 'alert alert-error show'; }
+  } catch { al.textContent = 'Cannot connect to server.'; al.className = 'alert alert-error show'; }
+}
+
+function authHeaders() { return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }; }
+
+// ── Dashboard ─────────────────────────────────────────────
+async function loadDashboard() {
+  if (currentUser) document.getElementById('dash-greeting').textContent = `Hello, ${currentUser.fullName || currentUser.username}`;
+  try {
+    const [appsRes, analyticsRes] = await Promise.all([
+      fetch(`${API}/applications?page=0&size=5&sortBy=createdAt`, { headers: authHeaders() }),
+      fetch(`${API}/analytics`, { headers: authHeaders() })
+    ]);
+    const apps = await appsRes.json();
+    const analytics = await analyticsRes.json();
+
+    document.getElementById('ds-total').textContent = analytics.totalApplications || 0;
+    document.getElementById('ds-active').textContent = analytics.activeApplications || 0;
+    document.getElementById('ds-offers').textContent = analytics.offersReceived || 0;
+    document.getElementById('ds-rejected').textContent = analytics.rejected || 0;
+    document.getElementById('ds-rate').textContent = (analytics.responseRate || 0) + '%';
+
+    renderAppRows(apps.content || [], 'dash-tbody', 5);
+  } catch { document.getElementById('dash-tbody').innerHTML = '<tr><td colspan="5" class="loading">Failed to load.</td></tr>'; }
+}
+
+function renderAppRows(list, tbodyId, cols) {
+  const tbody = document.getElementById(tbodyId);
+  if (!list.length) { tbody.innerHTML = `<tr><td colspan="${cols}" class="loading">No applications yet. Add your first one!</td></tr>`; return; }
+  tbody.innerHTML = list.map(a => `
+    <tr onclick="openDetail(${a.id})">
+      <td style="font-weight:500">${a.companyName}</td>
+      <td style="color:var(--muted)">${a.jobTitle}</td>
+      <td>${stageBadge(a.stage)}</td>
+      <td>${priorityDot(a.priority)}</td>
+      <td style="color:var(--muted);font-family:'Instrument Mono',monospace;font-size:12px">${fmtDate(a.appliedDate)}</td>
+      ${cols === 7 ? `<td style="color:var(--muted);font-family:'Instrument Mono',monospace;font-size:12px">${fmtDate(a.followUpDate)}</td>
+        <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openEdit(${a.id})">Edit</button></td>` : ''}
+    </tr>
+  `).join('');
+}
+
+// ── Applications ──────────────────────────────────────────
+async function loadApplications(page = 0) {
+  currentPage = page;
+  const search = document.getElementById('search-input')?.value || '';
+  const priority = document.getElementById('priority-filter')?.value || '';
+  const sortBy = document.getElementById('sort-select')?.value || 'createdAt';
+  let url = `${API}/applications?page=${page}&size=10&sortBy=${sortBy}`;
+  if (activeStageFilter) url += `&stage=${activeStageFilter}`;
+  if (priority) url += `&priority=${priority}`;
+  if (search) url += `&search=${encodeURIComponent(search)}`;
+  try {
+    const res = await fetch(url, { headers: authHeaders() });
+    const data = await res.json();
+    renderAppRows(data.content || [], 'apps-tbody', 7);
+    renderPagination(data);
+    renderStagePills(data.totalElements);
+  } catch { document.getElementById('apps-tbody').innerHTML = '<tr><td colspan="7" class="loading">Failed to load.</td></tr>'; }
+}
+
+function filterApps() { loadApplications(0); }
+
+async function renderStagePills() {
+  const pills = document.getElementById('stage-pills');
+  let html = `<div class="stage-pill ${activeStageFilter === '' ? 'active' : ''}" onclick="setStageFilter('')">All</div>`;
+  for (const s of STAGES) {
+    html += `<div class="stage-pill ${activeStageFilter === s ? 'active' : ''}" onclick="setStageFilter('${s}')">${s}<span class="count"></span></div>`;
+  }
+  pills.innerHTML = html;
+}
+
+function setStageFilter(stage) { activeStageFilter = stage; loadApplications(0); }
+
+function renderPagination(data) {
+  const el = document.getElementById('pagination');
+  if (!data || data.totalPages <= 1) { el.innerHTML = ''; return; }
+  let html = '';
+  for (let i = 0; i < data.totalPages; i++) {
+    html += `<button class="btn btn-ghost btn-sm${i === currentPage ? '" style="border-color:var(--accent);color:var(--accent)' : ''}" onclick="loadApplications(${i})">${i+1}</button>`;
+  }
+  el.innerHTML = html;
+}
+
+// ── Analytics ─────────────────────────────────────────────
+async function loadAnalytics() {
+  try {
+    const res = await fetch(`${API}/analytics`, { headers: authHeaders() });
+    const data = await res.json();
+
+    document.getElementById('an-total').textContent = data.totalApplications || 0;
+    document.getElementById('an-active').textContent = data.activeApplications || 0;
+    document.getElementById('an-offers').textContent = data.offersReceived || 0;
+    document.getElementById('an-rejected').textContent = data.rejected || 0;
+    document.getElementById('an-rate').textContent = (data.offerRate || 0) + '%';
+
+    // Stage chart
+    const byStage = data.byStage || {};
+    const maxStage = Math.max(...Object.values(byStage), 1);
+    document.getElementById('stage-chart').innerHTML = Object.entries(byStage).map(([k, v]) =>
+      `<div class="bar-row">
+        <div class="bar-label">${k}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(v/maxStage)*100}%"></div></div>
+        <div class="bar-val">${v}</div>
+      </div>`).join('');
+
+    // Priority chart
+    const byPriority = data.byPriority || {};
+    const maxP = Math.max(...Object.values(byPriority), 1);
+    document.getElementById('priority-chart').innerHTML = Object.entries(byPriority).map(([k, v]) =>
+      `<div class="bar-row">
+        <div class="bar-label">${k}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(v/maxP)*100}%;background:${k==='HIGH'?'var(--red)':k==='MEDIUM'?'var(--amber)':'var(--subtle)'}"></div></div>
+        <div class="bar-val">${v}</div>
+      </div>`).join('');
+  } catch { console.error('Analytics load failed'); }
+}
+
+// ── Add/Edit Modal ────────────────────────────────────────
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modal-title').textContent = 'Add application';
+  clearForm();
+  document.getElementById('app-modal').classList.add('show');
+}
+
+async function openEdit(id) {
+  editingId = id;
+  document.getElementById('modal-title').textContent = 'Edit application';
+  try {
+    const res = await fetch(`${API}/applications/${id}`, { headers: authHeaders() });
+    const data = await res.json();
+    document.getElementById('f-company').value = data.companyName || '';
+    document.getElementById('f-title').value = data.jobTitle || '';
+    document.getElementById('f-location').value = data.location || '';
+    document.getElementById('f-url').value = data.jobUrl || '';
+    document.getElementById('f-stage').value = data.stage || 'APPLIED';
+    document.getElementById('f-priority').value = data.priority || '';
+    document.getElementById('f-applied').value = data.appliedDate || '';
+    document.getElementById('f-followup').value = data.followUpDate || '';
+    document.getElementById('f-salary').value = data.salaryRange || '';
+    document.getElementById('f-contact-name').value = data.contactName || '';
+    document.getElementById('f-contact-email').value = data.contactEmail || '';
+    document.getElementById('f-notes').value = data.notes || '';
+    document.getElementById('app-modal').classList.add('show');
+  } catch { alert('Failed to load application'); }
+}
+
+function clearForm() {
+  ['f-company','f-title','f-location','f-url','f-salary','f-contact-name','f-contact-email','f-notes','f-stage-note'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-stage').value = 'APPLIED';
+  document.getElementById('f-priority').value = '';
+  document.getElementById('f-applied').value = '';
+  document.getElementById('f-followup').value = '';
+}
+
+function closeModal() { document.getElementById('app-modal').classList.remove('show'); editingId = null; }
+
+async function saveApplication() {
+  const body = {
+    companyName: document.getElementById('f-company').value,
+    jobTitle: document.getElementById('f-title').value,
+    location: document.getElementById('f-location').value,
+    jobUrl: document.getElementById('f-url').value,
+    stage: document.getElementById('f-stage').value,
+    priority: document.getElementById('f-priority').value || null,
+    appliedDate: document.getElementById('f-applied').value || null,
+    followUpDate: document.getElementById('f-followup').value || null,
+    salaryRange: document.getElementById('f-salary').value,
+    contactName: document.getElementById('f-contact-name').value,
+    contactEmail: document.getElementById('f-contact-email').value,
+    notes: document.getElementById('f-notes').value,
+    stageNote: document.getElementById('f-stage-note').value
+  };
+
+  if (!body.companyName || !body.jobTitle) { alert('Company name and job title are required'); return; }
+
+  try {
+    const url = editingId ? `${API}/applications/${editingId}` : `${API}/applications`;
+    const method = editingId ? 'PUT' : 'POST';
+    const res = await fetch(url, { method, headers: authHeaders(), body: JSON.stringify(body) });
+    if (res.ok) {
+      closeModal();
+      if (document.getElementById('page-dashboard').classList.contains('active')) loadDashboard();
+      else loadApplications();
+    } else { const d = await res.json(); alert(d.message || 'Failed to save'); }
+  } catch { alert('Connection error'); }
+}
+
+// ── Detail Modal ──────────────────────────────────────────
+async function openDetail(id) {
+  currentAppId = id;
+  try {
+    const res = await fetch(`${API}/applications/${id}`, { headers: authHeaders() });
+    const a = await res.json();
+
+    document.getElementById('detail-company').textContent = a.companyName;
+    document.getElementById('detail-subtitle').innerHTML = `${a.jobTitle} ${a.location ? '· ' + a.location : ''} &nbsp; ${stageBadge(a.stage)}`;
+
+    document.getElementById('detail-info').innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+        <div><div class="section-title" style="margin-top:0">Priority</div><div>${priorityDot(a.priority)}</div></div>
+        <div><div class="section-title" style="margin-top:0">Applied</div><div style="font-size:13px">${fmtDate(a.appliedDate)}</div></div>
+        <div><div class="section-title" style="margin-top:0">Follow-up</div><div style="font-size:13px;${a.followUpDate && new Date(a.followUpDate) < new Date() ? 'color:var(--red)' : ''}">${fmtDate(a.followUpDate)}</div></div>
+        <div><div class="section-title" style="margin-top:8px">Salary</div><div style="font-size:13px">${a.salaryRange || '—'}</div></div>
+        <div><div class="section-title" style="margin-top:8px">Contact</div><div style="font-size:13px">${a.contactName || '—'}</div></div>
+        <div><div class="section-title" style="margin-top:8px">Email</div><div style="font-size:13px;overflow:hidden;text-overflow:ellipsis">${a.contactEmail || '—'}</div></div>
+      </div>
+      ${a.notes ? `<div class="section-title">Notes</div><div style="font-size:13px;color:var(--muted);line-height:1.6">${a.notes}</div>` : ''}
+      ${a.jobUrl ? `<div style="margin-top:12px"><a href="${a.jobUrl}" target="_blank" style="font-size:12px;color:var(--accent)">View job posting</a></div>` : ''}
+    `;
+
+    const history = a.stageHistory || [];
+    document.getElementById('detail-timeline').innerHTML = history.length ? history.map(h => `
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-label">${h.fromStage ? h.fromStage + ' → ' + h.toStage : h.toStage}</div>
+          ${h.note ? `<div class="timeline-note">${h.note}</div>` : ''}
+          <div class="timeline-time">${new Date(h.changedAt).toLocaleString('en-IN')}</div>
+        </div>
+      </div>`).join('') : '<div style="color:var(--muted);font-size:13px">No history yet.</div>';
+
+    document.getElementById('quick-stage').value = '';
+    document.getElementById('detail-modal').classList.add('show');
+  } catch { alert('Failed to load details'); }
+}
+
+function closeDetailModal() { document.getElementById('detail-modal').classList.remove('show'); currentAppId = null; }
+
+function editCurrentApp() { closeDetailModal(); openEdit(currentAppId); }
+
+async function quickUpdateStage() {
+  const stage = document.getElementById('quick-stage').value;
+  if (!stage || !currentAppId) return;
+  try {
+    const res = await fetch(`${API}/applications/${currentAppId}/stage`, {
+      method: 'PATCH', headers: authHeaders(),
+      body: JSON.stringify({ stage, note: 'Stage updated from detail view' })
+    });
+    if (res.ok) { closeDetailModal(); loadApplications(); }
+    else alert('Failed to update stage');
+  } catch { alert('Connection error'); }
+}
+
+async function deleteApp() {
+  if (!confirm('Delete this application?')) return;
+  try {
+    const res = await fetch(`${API}/applications/${currentAppId}`, { method:'DELETE', headers: authHeaders() });
+    if (res.ok) { closeDetailModal(); loadApplications(); if (document.getElementById('page-dashboard').classList.contains('active')) loadDashboard(); }
+    else alert('Failed to delete');
+  } catch { alert('Connection error'); }
+}
+
+// ── Init ──────────────────────────────────────────────────
+updateNav();
+renderStagePills();
+if (token) { showDashboard(); } else { showPage('login'); }
+</script>
+</body>
+</html>
